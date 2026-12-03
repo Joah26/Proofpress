@@ -684,5 +684,49 @@ footer{background:#08090b;color:#7f7d76;font-size:13px;padding:34px 0}
 </script>
 
 
+<!-- GoatCounter: cookieless visitor + click analytics -->
+<script data-goatcounter="https://proofpress.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function () {
+  function track(path) {
+    if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+      window.goatcounter.count({ path: path, event: true });
+    }
+  }
+  function closest(el, sel) {
+    while (el && el.nodeType === 1) {
+      if (el.matches && el.matches(sel)) return el;
+      el = el.parentNode;
+    }
+    return null;
+  }
+
+  document.addEventListener('click', function (e) {
+    var hit = closest(e.target, 'a[href], button, [data-plan]');
+    if (!hit) return;
+    var plan = hit.getAttribute('data-plan');
+    if (plan === 'day') {
+      track('cta-day-pass');
+    } else if (plan === 'pro') {
+      track('cta-pro-monthly');
+    }
+    var link = closest(e.target, 'a[href]');
+    if (link) {
+      var href = link.getAttribute('href') || '';
+      if (href.indexOf('./app/') === 0 || href.indexOf('app/index.html') !== -1) {
+        track('cta-try-beta');
+      }
+    }
+  }, false);
+  var wlForm = document.getElementById('wlForm');
+  if (wlForm) {
+    wlForm.addEventListener('submit', function () {
+      var field = document.getElementById('wlEmail');
+      var v = field ? String(field.value || '').replace(/^\s+|\s+$/g, '') : '';
+      if (v && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) track('waitlist-submit');
+    });
+  }
+})();
+</script>
 </body>
 </html>

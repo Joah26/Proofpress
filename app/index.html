@@ -4045,5 +4045,36 @@ input[type=range]::-moz-range-thumb {
 })();
 
 </script>
+<!-- GoatCounter: cookieless visitor + click analytics -->
+<script data-goatcounter="https://proofpress.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function () {
+  function track(path) {
+    if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+      window.goatcounter.count({ path: path, event: true });
+    }
+  }
+  function closest(el, sel) {
+    while (el && el.nodeType === 1) {
+      if (el.matches && el.matches(sel)) return el;
+      el = el.parentNode;
+    }
+    return null;
+  }
+
+  document.addEventListener('click', function (e) {
+    var hit = closest(e.target, '#zipBtn, .dl');
+    if (!hit) return;
+    if (hit.id === 'zipBtn') {
+      var n = parseInt((document.getElementById('resultCount') || {}).textContent, 10);
+      if (n > 0) track('app-export-zip');
+      return;
+    }
+    var fmt = document.getElementById('fFormat');
+    var a4 = fmt && String(fmt.value || '').indexOf('A4') !== -1;
+    track(a4 ? 'app-export-a4' : 'app-export-jpg');
+  }, false);
+})();
+</script>
 </body>
 </html>

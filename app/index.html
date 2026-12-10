@@ -773,6 +773,7 @@ input[type=range]::-moz-range-thumb {
       <h2 data-i18n="results.title">생성된 시안</h2>
       <span class="count" id="resultCount">0</span>
       <span class="spacer"></span>
+      <button class="btn pro-btn" id="proBatchBtn" type="button">✨ 통합 PDF·대량 로고 <span class="pro-tag">PRO</span></button>
       <button class="btn" id="zipBtn" data-i18n="results.zip">전체 ZIP</button>
     </div>
     <div class="grid" id="resultGrid"></div>
@@ -4074,7 +4075,82 @@ input[type=range]::-moz-range-thumb {
     var a4 = fmt && String(fmt.value || '').indexOf('A4') !== -1;
     track(a4 ? 'app-export-a4' : 'app-export-jpg');
   }, false);
+
+  var proBtn = document.getElementById('proBatchBtn');
+  var proModal = document.getElementById('ppProModal');
+  var proClose = document.getElementById('ppProClose');
+  var proForm = document.getElementById('ppProForm');
+  var proInput = document.getElementById('ppProEmail');
+  var proMsg = document.getElementById('ppProDone');
+  if (proBtn && proModal) {
+    proBtn.addEventListener('click', function () {
+      track('app-pro-interest');
+      proModal.hidden = false;
+    });
+    if (proClose) proClose.addEventListener('click', function () { proModal.hidden = true; });
+    proModal.addEventListener('click', function (e) { if (e.target === proModal) proModal.hidden = true; });
+    if (proForm) {
+      proForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var val = (proInput && proInput.value || '').trim();
+        if (!val) return;
+        var sbtn = document.getElementById('ppProSubmit');
+        if (sbtn) { sbtn.disabled = true; sbtn.textContent = '등록 중...'; }
+        fetch('https://formsubmit.co/ajax/2026joah@gmail.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            _subject: '[ProofPress Pro 알림 신청]',
+            _template: 'table',
+            연락처: val,
+            페이지: location.href
+          })
+        }).then(function () {
+          track('app-pro-waitlist');
+          if (proInput) proInput.value = '';
+          if (proMsg) proMsg.hidden = false;
+        }).catch(function () {}).finally(function () {
+          if (sbtn) { sbtn.disabled = false; sbtn.textContent = '출시 알림 받기'; }
+        });
+      });
+    }
+  }
 })();
 </script>
+<style>
+.pro-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #6366f1 !important;color:#4f46e5 !important;background:#eef2ff !important;font-weight:700 !important}
+.pro-btn:hover{background:#e0e7ff !important}
+.pro-tag{font-size:10px;padding:1px 6px;border-radius:999px;background:#4f46e5;color:#fff;font-weight:800;letter-spacing:.04em}
+.pp-pro-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9999}
+.pp-pro-backdrop[hidden]{display:none}
+.pp-pro-card{width:100%;max-width:420px;background:#fff;color:#0f172a;border-radius:18px;padding:22px;box-shadow:0 24px 48px rgba(15,23,42,.22);position:relative;font-family:inherit}
+.pp-pro-close{position:absolute;top:14px;right:14px;border:0;background:#f1f5f9;color:#475569;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1}
+.pp-pro-badge{display:inline-block;font-size:11px;font-weight:800;color:#4f46e5;background:#eef2ff;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.pp-pro-card h3{margin:0 0 8px;font-size:18px;line-height:1.35}
+.pp-pro-card p{margin:0 0 12px;font-size:13.5px;color:#475569;line-height:1.55}
+.pp-pro-list{margin:0 0 16px;padding-left:18px;font-size:13.5px;color:#1e293b;line-height:1.65}
+.pp-pro-form{display:flex;gap:8px}
+.pp-pro-form input{flex:1;min-width:0;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:13.5px}
+.pp-pro-form button{padding:10px 14px;border:0;border-radius:10px;background:#4f46e5;color:#fff;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.pp-pro-done{margin-top:10px;font-size:13px;font-weight:700;color:#15803d}
+</style>
+<div class="pp-pro-backdrop" id="ppProModal" hidden>
+  <div class="pp-pro-card" role="dialog" aria-modal="true" aria-labelledby="ppProTitle">
+    <button class="pp-pro-close" id="ppProClose" type="button" aria-label="닫기">×</button>
+    <span class="pp-pro-badge">PRO 준비 중 · 월 4,900원 예정</span>
+    <h3 id="ppProTitle">통합 PDF · 대량 로고 일괄 처리</h3>
+    <p>인쇄소 납품·팀 작업을 한 번에 끝내는 Pro 기능을 곧 열어 드려요.</p>
+    <ul class="pp-pro-list">
+      <li>인쇄소 전달용 <b>A4 통합 PDF 한 권</b>으로 내보내기</li>
+      <li>로고 여러 개 한 번에 올려 <b>일괄 시안·ZIP</b> 생성</li>
+      <li>브랜드 템플릿 저장 및 워터마크 없는 깔끔한 출력</li>
+    </ul>
+    <form class="pp-pro-form" id="ppProForm">
+      <input id="ppProEmail" type="text" placeholder="이메일 또는 연락처 (오픈 시 7일 무료권)" required>
+      <button id="ppProSubmit" type="submit">출시 알림 받기</button>
+    </form>
+    <div class="pp-pro-done" id="ppProDone" hidden>✅ 신청 완료! 오픈하자마자 가장 먼저 안내해 드릴게요.</div>
+  </div>
+</div>
 </body>
 </html>
